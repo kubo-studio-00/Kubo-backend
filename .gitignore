@@ -1,0 +1,20 @@
+# Dependencias 
+node_modules/
+
+# Variables de entorno y contraseñas 
+.env
+.env.*
+!.env.example
+
+# Carpeta compilada de TypeScript (se genera con npm run build)
+dist/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Archivos del sistema operativo y editor
+.DS_Store
+Thumbs.db
+.vscode/

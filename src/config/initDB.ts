@@ -1,0 +1,85 @@
+import { pool } from "./dbConnect";
+
+export const initializeDatabase = async () => {
+  console.log("INICIANDO CREACIÓN DE TABLAS KUBO...");
+
+  // 1. Monedas
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS monedas (
+      id SERIAL PRIMARY KEY,
+      codigo VARCHAR(10) NOT NULL UNIQUE,
+      nombre VARCHAR(50) NOT NULL,
+      simbolo VARCHAR(10) NOT NULL
+    );
+  `);
+
+  // Insertar ARS, USD, EUR si no existen
+  await pool.query(`
+    INSERT INTO monedas (codigo, nombre, simbolo)
+    VALUES
+      ('ARS', 'Peso Argentino', '$'),
+      ('USD', 'Dólar Estadounidense', 'US$'),
+      ('EUR', 'Euro', '€')
+    ON CONFLICT (codigo) DO NOTHING;
+  `);
+
+  // 2. Usuarios (TUTOR o ESTUDIANTE)
+ await pool.query(`
+    CREATE TABLE IF NOT EXISTS usuarios (
+      id SERIAL PRIMARY KEY,
+      nombre VARCHAR(60) NOT NULL,
+      apellido VARCHAR(60) NOT NULL,
+      correo VARCHAR(150) NOT NULL UNIQUE,
+      contrasena_hash VARCHAR(255) NOT NULL,
+      rol VARCHAR(20) NOT NULL CHECK (rol IN ('TUTOR', 'ESTUDIANTE')),
+      fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  // 3. Billeteras (1:1 con Usuario)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS billeteras (
+      id SERIAL PRIMARY KEY,
+      usuario_id INTEGER NOT NULL UNIQUE REFERENCES usuarios(id) ON DELETE CASCADE,
+      fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  // 4. Balances (Saldos por moneda)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS balances (
+      id SERIAL PRIMARY KEY,
+      billetera_id INTEGER NOT NULL REFERENCES billeteras(id) ON DELETE CASCADE,
+      moneda_id INTEGER NOT NULL REFERENCES monedas(id),
+      monto NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+      UNIQUE (billetera_id, moneda_id)
+    );
+  `);
+
+  // 5. Relaciones Parentales (con parentesco)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS relaciones_parentales (
+      id SERIAL PRIMARY KEY,
+      tutor_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+      estudiante_id INTEGER NOT NULL UNIQUE REFERENCES usuarios(id) ON DELETE CASCADE,
+      parentesco VARCHAR(50) NOT NULL,
+      estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVA',
+      fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  // 6. Controles Parentales (incluye límite máximo por operación)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS controles_parentales (
+      id SERIAL PRIMARY KEY,
+      relacion_id INTEGER NOT NULL UNIQUE REFERENCES relaciones_parentales(id) ON DELETE CASCADE,
+      limite_diario NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+      limite_semanal NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+      umbral_aprobacion NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+      monto_max_transaccion NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+      fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  console.log("BASE DE DATOS KUBO INICIALIZADA CORRECTAMENTE");
+};
