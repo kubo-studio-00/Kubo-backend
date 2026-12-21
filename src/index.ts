@@ -1,3 +1,4 @@
+//src/index.ts
 import { pool } from "./config/dbConnect";
 import { initializeDatabase } from "./config/initDB";
 import { app } from "./server";

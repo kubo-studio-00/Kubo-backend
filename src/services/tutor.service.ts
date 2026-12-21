@@ -1,3 +1,4 @@
+//src/services/tutor.service.ts
 import bcrypt from "bcrypt";
 import { pool } from "../config/dbConnect";
 
@@ -90,4 +91,43 @@ export async function getStudentsByTutor(guardianId: number) {
     [guardianId]
   );
   return rows;
+}
+
+
+export async function updateStudentControls(
+  guardianId: number,
+  studentId: number,
+  data: {
+    daily_limit?: number;
+    weekly_limit?: number;
+    approval_threshold?: number;
+    max_tx_amount?: number;
+  }
+) {
+  const { daily_limit, weekly_limit, approval_threshold, max_tx_amount } = data;
+
+  const { rows } = await pool.query(
+    `UPDATE controles_parentales cp
+     SET
+       limite_diario = COALESCE($1, cp.limite_diario),
+       limite_semanal = COALESCE($2, cp.limite_semanal),
+       umbral_aprobacion = COALESCE($3, cp.umbral_aprobacion),
+       monto_max_transaccion = COALESCE($4, cp.monto_max_transaccion),
+       fecha_actualizacion = CURRENT_TIMESTAMP
+     FROM relaciones_parentales rp
+     WHERE cp.relacion_id = rp.id
+       AND rp.tutor_id = $5
+       AND rp.estudiante_id = $6
+     RETURNING cp.*`,
+    [
+      daily_limit ?? null,
+      weekly_limit ?? null,
+      approval_threshold ?? null,
+      max_tx_amount ?? null,
+      guardianId,
+      studentId,
+    ]
+  );
+
+  return rows[0] || null;
 }

@@ -1,3 +1,4 @@
+//src/controllers/tutor.controller.ts
 import { Response } from "express";
 import { AuthRequest } from "../middlewares/auth.middleware";
 import * as tutorService from "../services/tutor.service";
@@ -20,5 +21,32 @@ export const listStudents = async (req: AuthRequest, res: Response) => {
     return res.status(200).json({ data: students });
   } catch {
     return res.status(500).json({ msg: "Error al obtener estudiantes" });
+  }
+};
+
+
+export const updateControls = async (req: AuthRequest, res: Response) => {
+  try {
+    const studentId = Number(req.params.studentId);
+    if (Number.isNaN(studentId)) {
+      return res.status(400).json({ msg: "ID de estudiante inválido" });
+    }
+
+    const updated = await tutorService.updateStudentControls(
+      req.user!.id,
+      studentId,
+      req.body
+    );
+
+    if (!updated) {
+      return res.status(404).json({ msg: "Estudiante no encontrado o no vinculado a este tutor" });
+    }
+
+    return res.status(200).json({
+      msg: "Controles parentales actualizados",
+      data: updated,
+    });
+  } catch {
+    return res.status(500).json({ msg: "Error al actualizar controles parentales" });
   }
 };

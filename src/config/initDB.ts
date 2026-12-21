@@ -1,3 +1,4 @@
+//src/config/initDB.ts
 import { pool } from "./dbConnect";
 
 export const initializeDatabase = async () => {
@@ -51,7 +52,7 @@ export const initializeDatabase = async () => {
       id SERIAL PRIMARY KEY,
       billetera_id INTEGER NOT NULL REFERENCES billeteras(id) ON DELETE CASCADE,
       moneda_id INTEGER NOT NULL REFERENCES monedas(id),
-      monto NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+      monto NUMERIC(15, 2) NOT NULL DEFAULT 0.00  CHECK (monto >= 0),
       UNIQUE (billetera_id, moneda_id)
     );
   `);

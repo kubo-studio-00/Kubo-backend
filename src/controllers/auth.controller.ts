@@ -1,3 +1,4 @@
+//src/controllers/auth.controller.ts
 import { Request, Response } from "express";
 import * as authService from "../services/auth.service";
 
@@ -24,3 +25,4 @@ export const login = async (req: Request, res: Response) => {
     return res.status(500).json({ msg: "Error al iniciar sesión" });
   }
 };
+
