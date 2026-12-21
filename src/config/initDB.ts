@@ -83,4 +83,42 @@ export const initializeDatabase = async () => {
   `);
 
   console.log("BASE DE DATOS KUBO INICIALIZADA CORRECTAMENTE");
+  // 7. Transacciones (Cabecera de cada operación financiera)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS transacciones (
+      id SERIAL PRIMARY KEY,
+      iniciado_por INTEGER NOT NULL REFERENCES usuarios(id),
+      tipo VARCHAR(30) NOT NULL CHECK (tipo IN (
+        'INITIAL_FUNDING',
+        'ALLOWANCE',
+        'CURRENCY_BUY',
+        'CURRENCY_SELL',
+        'CURRENCY_EXCHANGE',
+        'SIMULATED_PURCHASE',
+        'REVERSAL'
+      )),
+      estado VARCHAR(25) NOT NULL CHECK (estado IN (
+        'COMPLETED',
+        'AWAITING_APPROVAL',
+        'REJECTED',
+        'FAILED'
+      )),
+      descripcion TEXT,
+      clave_idempotencia VARCHAR(120),
+      fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE (iniciado_por, clave_idempotencia)
+    );
+  `);
+
+  // 8. Movimientos (Entradas y salidas por balance)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS movimientos (
+      id SERIAL PRIMARY KEY,
+      transaccion_id INTEGER NOT NULL REFERENCES transacciones(id) ON DELETE CASCADE,
+      balance_id INTEGER NOT NULL REFERENCES balances(id),
+      direccion VARCHAR(3) NOT NULL CHECK (direccion IN ('IN', 'OUT')),
+      monto NUMERIC(15, 2) NOT NULL CHECK (monto > 0),
+      fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
 };
