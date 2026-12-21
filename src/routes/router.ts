@@ -1,3 +1,4 @@
+//src/routes/router.ts
 import { Router } from "express";
 import { register, login } from "../controllers/auth.controller";
 import { createStudent, listStudents } from "../controllers/tutor.controller";
@@ -7,7 +8,9 @@ import {
   validateLogin,
   validateCreateStudent,
 } from "../middlewares/validation.middleware";
-
+import { getMyBalances } from "../controllers/wallet.controller";
+import { updateControls } from "../controllers/tutor.controller";
+import { validateUpdateControls } from "../middlewares/validation.middleware";
 export const router = Router();
 
 /**
@@ -163,3 +166,68 @@ router.post(
  *         description: Token no proporcionado o inválido
  */
 router.get("/tutor/students", requireAuth, requireRole("TUTOR"), listStudents);
+
+
+
+/**
+ * @openapi
+ * /wallet/balances:
+ *   get:
+ *     summary: Obtener los saldos propios desglosados por divisa
+ *     tags: [Wallet]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Saldos del usuario autenticado
+ *       401:
+ *         description: Token no proporcionado o inválido
+ */
+router.get("/wallet/balances", requireAuth, getMyBalances);
+
+/**
+ * @openapi
+ * /tutor/students/{studentId}/controls:
+ *   put:
+ *     summary: Actualizar los límites y controles parentales de un estudiante vinculado
+ *     tags: [Tutor]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: studentId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               daily_limit:
+ *                 type: number
+ *                 example: 7000
+ *               weekly_limit:
+ *                 type: number
+ *                 example: 25000
+ *               approval_threshold:
+ *                 type: number
+ *                 example: 4000
+ *               max_tx_amount:
+ *                 type: number
+ *                 example: 5000
+ *     responses:
+ *       200:
+ *         description: Controles parentales actualizados
+ *       404:
+ *         description: Estudiante no encontrado o no vinculado al tutor
+ */
+router.put(
+  "/tutor/students/:studentId/controls",
+  requireAuth,
+  requireRole("TUTOR"),
+  validateUpdateControls,
+  updateControls
+);

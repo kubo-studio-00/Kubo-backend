@@ -1,3 +1,4 @@
+//src/middlewares/validation.middleware.ts
 import { Request, Response, NextFunction } from "express";
 
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -26,6 +27,29 @@ export const validateLogin = (req: Request, res: Response, next: NextFunction) =
 
   if (!email || !password) {
     return res.status(400).json({ msg: "Correo y contraseña son obligatorios" });
+  }
+
+  next();
+};
+export const validateUpdateControls = (req: Request, res: Response, next: NextFunction) => {
+  const { daily_limit, weekly_limit, approval_threshold, max_tx_amount } = req.body;
+
+  const limites = [
+    { nombre: "daily_limit", valor: daily_limit },
+    { nombre: "weekly_limit", valor: weekly_limit },
+    { nombre: "approval_threshold", valor: approval_threshold },
+    { nombre: "max_tx_amount", valor: max_tx_amount },
+  ];
+
+  for (const limite of limites) {
+    if (
+      limite.valor !== undefined &&
+      (typeof limite.valor !== "number" || limite.valor < 0)
+    ) {
+      return res
+        .status(400)
+        .json({ msg: `El campo ${limite.nombre} debe ser un número mayor o igual a 0` });
+    }
   }
 
   next();

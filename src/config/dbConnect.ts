@@ -1,3 +1,4 @@
+//src/config/dbConnect.ts
 import { Pool } from "pg";
 import { DATABASE_URL, DB_CONFIG } from "./constsConfig";
 
