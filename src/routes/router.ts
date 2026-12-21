@@ -12,7 +12,8 @@ import { getMyBalances } from "../controllers/wallet.controller";
 import { updateControls } from "../controllers/tutor.controller";
 import { validateUpdateControls } from "../middlewares/validation.middleware";
 export const router = Router();
-
+import { fundBalance, sendAllowance } from "../controllers/wallet.controller";
+import { validateFundBalance, validateSendAllowance } from "../middlewares/validation.middleware";
 /**
  * @openapi
  * /health:
@@ -230,4 +231,90 @@ router.put(
   requireRole("TUTOR"),
   validateUpdateControls,
   updateControls
+);
+/**
+ * @openapi
+ * /wallet/fund:
+ *   post:
+ *     summary: Cargar saldo simulado en la billetera del Tutor (INITIAL_FUNDING)
+ *     tags: [Wallet]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [monto]
+ *             properties:
+ *               moneda:
+ *                 type: string
+ *                 enum: [ARS, USD, EUR]
+ *                 example: ARS
+ *               monto:
+ *                 type: number
+ *                 example: 100000
+ *               descripcion:
+ *                 type: string
+ *                 example: Carga inicial de fondos
+ *               idempotency_key:
+ *                 type: string
+ *                 example: fund-001
+ *     responses:
+ *       201:
+ *         description: Saldo cargado con éxito
+ *       403:
+ *         description: Solo un Tutor puede cargar saldo simulado
+ */
+router.post(
+  "/wallet/fund",
+  requireAuth,
+  requireRole("TUTOR"),
+  validateFundBalance,
+  fundBalance
+);
+
+/**
+ * @openapi
+ * /tutor/allowance:
+ *   post:
+ *     summary: Enviar mesada en ARS desde el Tutor hacia un Estudiante vinculado (ALLOWANCE)
+ *     tags: [Tutor]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [student_id, monto]
+ *             properties:
+ *               student_id:
+ *                 type: integer
+ *                 example: 2
+ *               monto:
+ *                 type: number
+ *                 example: 15000
+ *               descripcion:
+ *                 type: string
+ *                 example: Mesada semanal
+ *               idempotency_key:
+ *                 type: string
+ *                 example: allow-001
+ *     responses:
+ *       201:
+ *         description: Mesada enviada con éxito
+ *       400:
+ *         description: Saldo insuficiente
+ *       403:
+ *         description: Estudiante no vinculado al tutor
+ */
+router.post(
+  "/tutor/allowance",
+  requireAuth,
+  requireRole("TUTOR"),
+  validateSendAllowance,
+  sendAllowance
 );

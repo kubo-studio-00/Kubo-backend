@@ -102,3 +102,27 @@ export const validateCreateStudent = (req: Request, res: Response, next: NextFun
 
   next();
 };
+export const validateFundBalance = (req: Request, res: Response, next: NextFunction) => {
+  const { moneda = "ARS", monto } = req.body;
+  const permitidas = ["ARS", "USD", "EUR"];
+
+  if (!permitidas.includes(String(moneda).toUpperCase())) {
+    return res.status(400).json({ msg: "La moneda debe ser ARS, USD o EUR" });
+  }
+  if (typeof monto !== "number" || monto <= 0) {
+    return res.status(400).json({ msg: "El monto debe ser un número mayor a 0" });
+  }
+  next();
+};
+
+export const validateSendAllowance = (req: Request, res: Response, next: NextFunction) => {
+  const { student_id, monto } = req.body;
+
+  if (!student_id || typeof student_id !== "number") {
+    return res.status(400).json({ msg: "El student_id es obligatorio y debe ser un número" });
+  }
+  if (typeof monto !== "number" || monto <= 0) {
+    return res.status(400).json({ msg: "El monto debe ser un número mayor a 0" });
+  }
+  next();
+};
