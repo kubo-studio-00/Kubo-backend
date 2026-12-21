@@ -121,4 +121,16 @@ export const initializeDatabase = async () => {
       fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
   `);
-};
+
+// 9. Cotizaciones (Caché de tasas de cambio)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS cotizaciones (
+      id SERIAL PRIMARY KEY,
+      moneda_origen_id INTEGER NOT NULL REFERENCES monedas(id),
+      moneda_destino_id INTEGER NOT NULL REFERENCES monedas(id),
+      tasa NUMERIC(24, 12) NOT NULL CHECK (tasa > 0),
+      proveedor VARCHAR(50) NOT NULL DEFAULT 'ExchangeRate-API',
+      fecha_cotizacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE (moneda_origen_id, moneda_destino_id)
+    );
+  `);};
