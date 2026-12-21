@@ -1,7 +1,7 @@
 //src/controllers/auth.controller.ts
 import { Request, Response } from "express";
 import * as authService from "../services/auth.service";
-
+import { getExchangeRate } from "../services/exchange.service";
 export const register = async (req: Request, res: Response) => {
   try {
     const result = await authService.registerTutor(req.body);

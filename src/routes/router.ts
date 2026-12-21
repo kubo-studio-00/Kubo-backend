@@ -12,8 +12,9 @@ import { getMyBalances } from "../controllers/wallet.controller";
 import { updateControls } from "../controllers/tutor.controller";
 import { validateUpdateControls } from "../middlewares/validation.middleware";
 export const router = Router();
-import { fundBalance, sendAllowance } from "../controllers/wallet.controller";
-import { validateFundBalance, validateSendAllowance } from "../middlewares/validation.middleware";
+import { fundBalance, sendAllowance, getRate, exchange } from "../controllers/wallet.controller";
+import { validateFundBalance, validateSendAllowance,validateExchange} from "../middlewares/validation.middleware";
+
 /**
  * @openapi
  * /health:
@@ -317,4 +318,83 @@ router.post(
   requireRole("TUTOR"),
   validateSendAllowance,
   sendAllowance
+);
+/**
+ * @openapi
+ * /exchange/rate:
+ *   get:
+ *     summary: Consultar la tasa de cambio entre dos divisas (con caché en PostgreSQL y fallback)
+ *     tags: [Exchange]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: from
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [ARS, USD, EUR]
+ *           example: USD
+ *       - in: query
+ *         name: to
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [ARS, USD, EUR]
+ *           example: ARS
+ *     responses:
+ *       200:
+ *         description: Cotización obtenida
+ *       503:
+ *         description: API externa caída y sin caché disponible
+ */
+router.get("/exchange/rate", requireAuth, getRate);
+
+/**
+ * @openapi
+ * /wallet/exchange:
+ *   post:
+ *     summary: Comprar, vender o intercambiar divisas (CURRENCY_BUY / CURRENCY_SELL / CURRENCY_EXCHANGE)
+ *     tags: [Exchange]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [moneda_origen, moneda_destino, monto]
+ *             properties:
+ *               moneda_origen:
+ *                 type: string
+ *                 enum: [ARS, USD, EUR]
+ *                 example: ARS
+ *               moneda_destino:
+ *                 type: string
+ *                 enum: [ARS, USD, EUR]
+ *                 example: USD
+ *               monto:
+ *                 type: number
+ *                 example: 50000
+ *               descripcion:
+ *                 type: string
+ *                 example: Compra de dólares
+ *               idempotency_key:
+ *                 type: string
+ *                 example: exch-001
+ *     responses:
+ *       201:
+ *         description: Operación de divisas realizada con éxito
+ *       400:
+ *         description: Saldo insuficiente o monedas inválidas
+ *       403:
+ *         description: Solo un Tutor puede operar en múltiples divisas
+ */
+router.post(
+  "/wallet/exchange",
+  requireAuth,
+  requireRole("TUTOR"),
+  validateExchange,
+  exchange
 );

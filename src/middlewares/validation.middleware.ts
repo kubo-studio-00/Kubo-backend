@@ -126,3 +126,21 @@ export const validateSendAllowance = (req: Request, res: Response, next: NextFun
   }
   next();
 };
+export const validateExchange = (req: Request, res: Response, next: NextFunction) => {
+  const { moneda_origen, moneda_destino, monto } = req.body;
+  const permitidas = ["ARS", "USD", "EUR"];
+
+  if (!moneda_origen || !permitidas.includes(String(moneda_origen).toUpperCase())) {
+    return res.status(400).json({ msg: "moneda_origen debe ser ARS, USD o EUR" });
+  }
+  if (!moneda_destino || !permitidas.includes(String(moneda_destino).toUpperCase())) {
+    return res.status(400).json({ msg: "moneda_destino debe ser ARS, USD o EUR" });
+  }
+  if (String(moneda_origen).toUpperCase() === String(moneda_destino).toUpperCase()) {
+    return res.status(400).json({ msg: "Las monedas de origen y destino deben ser distintas" });
+  }
+  if (typeof monto !== "number" || monto <= 0) {
+    return res.status(400).json({ msg: "El monto debe ser un número mayor a 0" });
+  }
+  next();
+};
