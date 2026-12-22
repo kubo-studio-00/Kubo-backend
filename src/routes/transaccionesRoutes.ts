@@ -9,7 +9,7 @@ const router = Router();
 
 /**
  * @openapi
- * /api/transacciones/mias:
+ * /transacciones/mias:
  *   get:
  *     summary: Obtener el historial personal de transacciones
  *     description: >
@@ -80,7 +80,7 @@ const router = Router();
  *                   type: string
  *                   example: "Error al obtener el historial"
  */
-router.get("/transacciones/mias", async (req: Request, res: Response) => {
+router.get("/mias", async (req: Request, res: Response) => {
   try {
     const usuarioId = (req as any).user.id;
     const historial = await obtenerMiHistorial(usuarioId);
@@ -92,7 +92,7 @@ router.get("/transacciones/mias", async (req: Request, res: Response) => {
 
 /**
  * @openapi
- * /api/transacciones/transferir:
+ * /transacciones/transferir:
  *   post:
  *     summary: Realizar una transferencia simulada
  *     description: >
@@ -184,7 +184,7 @@ router.get("/transacciones/mias", async (req: Request, res: Response) => {
  *       401:
  *         description: No autorizado (falta el token JWT o es inválido)
  */
-router.post("/transacciones/transferir", async (req: Request, res: Response) => {
+router.post("/transferir", async (req: Request, res: Response) => {
   try {
     const user = (req as any).user; // { id, rol, correo }
     const { monedaCodigo, monto, destinatario, descripcion } = req.body;
