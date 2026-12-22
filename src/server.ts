@@ -15,4 +15,4 @@ app.use(express.json());
 app.use("/api-docs", swaggerUiServe, swaggerUiSetup);
 
 app.use("/api", router);
-app.use("/ai", aiRoutes);
+app.use("/api/ai", aiRoutes);
