@@ -4,7 +4,8 @@ import cors from "cors";
 import { router } from "./routes/router";
 import { swaggerUiServe, swaggerUiSetup } from "./config/swagger";
 import aiRoutes from "./routes/aiRoutes";
-
+import { requireAuth } from "./middlewares/auth.middleware";
+import transaccionesRoutes from "./routes/transaccionesRoutes";
 
 export const app = express();
 
@@ -15,4 +16,5 @@ app.use(express.json());
 app.use("/api-docs", swaggerUiServe, swaggerUiSetup);
 
 app.use("/api", router);
-app.use("/api/ai", aiRoutes);
+app.use("/api/ai",requireAuth, aiRoutes);
+app.use("/api/transacciones", requireAuth, transaccionesRoutes);

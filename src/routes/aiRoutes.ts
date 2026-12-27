@@ -61,11 +61,8 @@ const router = Router();
  *         description: No autorizado (falta el token JWT o es inválido)
  */
 router.post("/chat", async (req: Request, res: Response) => {
-  // ... tu código actual
-});
-router.post("/chat", async (req: Request, res: Response) => {
   try {
-    const user = (req as any).user; // { id, rol, correo }
+    const user = (req as any).user; // { id, email, role }
     const { mensaje } = req.body || {};
 
     if (!mensaje || typeof mensaje !== "string") {
@@ -77,14 +74,11 @@ router.post("/chat", async (req: Request, res: Response) => {
 
     const respuesta = await responderChatFinanciero({
       usuarioId: user.id,
-      rol: user.rol,
+      rol: user.role, // <-- antes decía user.rol
       mensaje,
     });
 
-    return res.status(200).json({
-      ok: true,
-      respuesta,
-    });
+    return res.status(200).json({ ok: true, respuesta });
   } catch (error: any) {
     console.error("Error en POST /ai/chat:", error);
     return res.status(400).json({
@@ -93,5 +87,36 @@ router.post("/chat", async (req: Request, res: Response) => {
     });
   }
 });
+
+// router.post("/chat", async (req: Request, res: Response) => {
+//   try {
+//     const user = (req as any).user; // { id, rol, correo }
+//     const { mensaje } = req.body || {};
+
+//     if (!mensaje || typeof mensaje !== "string") {
+//       return res.status(400).json({
+//         ok: false,
+//         error: "Debes enviar un campo 'mensaje' de tipo texto.",
+//       });
+//     }
+
+//     const respuesta = await responderChatFinanciero({
+//       usuarioId: user.id,
+//       rol: user.rol,
+//       mensaje,
+//     });
+
+//     return res.status(200).json({
+//       ok: true,
+//       respuesta,
+//     });
+//   } catch (error: any) {
+//     console.error("Error en POST /ai/chat:", error);
+//     return res.status(400).json({
+//       ok: false,
+//       error: error?.message || "No se pudo procesar la consulta.",
+//     });
+//   }
+// });
 
 export default router;

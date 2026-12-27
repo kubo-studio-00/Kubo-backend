@@ -198,7 +198,7 @@ router.post("/transferir", async (req: Request, res: Response) => {
 
     const resultado = await crearTransferenciaSimulada({
       usuarioId: user.id,
-      rol: user.rol,
+      rol: user.role,
       monedaCodigo,
       monto: Number(monto),
       destinatario,
