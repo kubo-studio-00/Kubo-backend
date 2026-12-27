@@ -8,13 +8,8 @@ const router = Router();
  * @openapi
  * /ai/chat:
  *   post:
- *     summary: Asistente de educación financiera con IA (Kubo IA)
- *     description: >
- *       Envía una consulta a Gemini (gemini-2.5-flash) en modo solo lectura.
- *       El backend inyecta automáticamente los saldos, últimos movimientos y
- *       controles parentales (si es estudiante) del usuario autenticado.
- *     tags:
- *       - Inteligencia Artificial
+ *     summary: Asistente financiero con IA (Kubo IA)
+ *     tags: [Inteligencia Artificial]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -23,42 +18,19 @@ const router = Router();
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - mensaje
+ *             required: [mensaje]
  *             properties:
  *               mensaje:
  *                 type: string
  *                 maxLength: 500
- *                 example: "¿Cuánto saldo tengo disponible y cuál es mi límite por transacción?"
+ *                 example: "¿Cuánto saldo tengo disponible?"
  *     responses:
  *       200:
- *         description: Respuesta generada correctamente por Kubo IA
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 ok:
- *                   type: boolean
- *                   example: true
- *                 respuesta:
- *                   type: string
- *                   example: "Actualmente tenés $15.000 ARS disponibles y tu límite máximo por operación es de $5.000."
+ *         description: Respuesta generada correctamente
  *       400:
  *         description: Mensaje vacío, inválido o demasiado largo
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 ok:
- *                   type: boolean
- *                   example: false
- *                 error:
- *                   type: string
- *                   example: "Debes enviar un campo 'mensaje' de tipo texto."
  *       401:
- *         description: No autorizado (falta el token JWT o es inválido)
+ *         description: Token JWT faltante o inválido
  */
 router.post("/chat", async (req: Request, res: Response) => {
   try {
