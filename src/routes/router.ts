@@ -398,3 +398,49 @@ router.post(
   validateExchange,
   exchange
 );
+/**
+ * @openapi
+ * /tutor/students/{studentId}/controls:
+ *   patch:
+ *     summary: Actualizar parcialmente los límites y restricciones de un estudiante vinculado
+ *     tags: [Tutor]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: studentId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               daily_limit:
+ *                 type: number
+ *                 example: 7000
+ *               weekly_limit:
+ *                 type: number
+ *                 example: 25000
+ *               approval_threshold:
+ *                 type: number
+ *                 example: 4000
+ *               max_tx_amount:
+ *                 type: number
+ *                 example: 5000
+ *     responses:
+ *       200:
+ *         description: Controles parentales actualizados
+ *       404:
+ *         description: Estudiante no encontrado o no vinculado al tutor
+ */
+router.patch(
+  "/tutor/students/:studentId/controls",
+  requireAuth,
+  requireRole("TUTOR"),
+  validateUpdateControls,
+  updateControls
+);

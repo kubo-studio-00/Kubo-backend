@@ -95,7 +95,10 @@ export const initializeDatabase = async () => {
         'CURRENCY_SELL',
         'CURRENCY_EXCHANGE',
         'SIMULATED_PURCHASE',
-        'REVERSAL'
+        'REVERSAL',
+        'SAVINGS_DEPOSIT', 
+        'SAVINGS_WITHDRAWAL', 
+        'SAVINGS_YIELD'
       )),
       estado VARCHAR(25) NOT NULL CHECK (estado IN (
         'COMPLETED',
@@ -132,5 +135,21 @@ export const initializeDatabase = async () => {
       proveedor VARCHAR(50) NOT NULL DEFAULT 'ExchangeRate-API',
       fecha_cotizacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       UNIQUE (moneda_origen_id, moneda_destino_id)
+    );
+  `);
+
+  // 10. Cajas de Ahorro (Metas con rendimiento simulado)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS cajas_ahorro (
+      id SERIAL PRIMARY KEY,
+      billetera_id INTEGER NOT NULL REFERENCES billeteras(id) ON DELETE CASCADE,
+      moneda_id INTEGER NOT NULL REFERENCES monedas(id),
+      nombre VARCHAR(100) NOT NULL,
+      monto_objetivo NUMERIC(15, 2) CHECK (monto_objetivo IS NULL OR monto_objetivo > 0),
+      monto_actual NUMERIC(15, 2) NOT NULL DEFAULT 0.00 CHECK (monto_actual >= 0),
+      tasa_anual NUMERIC(5, 2) NOT NULL DEFAULT 30.00,
+      ultima_actualizacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVA' CHECK (estado IN ('ACTIVA', 'COMPLETADA', 'ARCHIVADA')),
+      fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
   `);};
